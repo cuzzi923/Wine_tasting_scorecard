@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wine tasting scorecard</title>
+<meta name="claude:search" content="A wine tasting scorecard with three flights of four wines: white, rosé and red. Guests give each wine one to five stars on their phones and get one short code to send the host. The host pastes the codes into a results view that ranks every wine by its average star score, with the winner of each flight and a guest-by-wine detail grid. Similar to a tasting sheet or rating poll.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F3F7; --surface:#FFFFFF; --ink:#1F1522; --muted:#6B5F70; --line:#DDD6E0;
+  --btn:#4A2438; --on-btn:#FFFFFF;
+  /* white / rosé / red wine palettes */
+  --w-fill:#E3C56B; --w-on:#2A2108; --w-text:#7A5F08; --w-tint:#F7EFD0; --w-rgb:196,152,30;
+  --p-fill:#C2476A; --p-on:#FFFFFF; --p-text:#B03A5E; --p-tint:#FBE4EA; --p-rgb:194,71,106;
+  --r-fill:#6E1B2F; --r-on:#FFFFFF; --r-text:#6E1B2F; --r-tint:#EFD9DD; --r-rgb:110,27,47;
+  --serif:"Fraunces",Georgia,"Times New Roman",serif;
+  --sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#151017; --surface:#211826; --ink:#F1EAF3; --muted:#AFA3B4; --line:#3A2E40;
+    --btn:#A8325A; --on-btn:#FFFFFF;
+    --w-fill:#D9BE6A; --w-on:#221A05; --w-text:#E3CC82; --w-tint:#2D2713; --w-rgb:227,204,130;
+    --p-fill:#E8809C; --p-on:#2A0F18; --p-text:#F09AB2; --p-tint:#34171F; --p-rgb:232,128,156;
+    --r-fill:#B8405C; --r-on:#FFFFFF; --r-text:#E5859A; --r-tint:#321520; --r-rgb:200,74,104;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#151017; --surface:#211826; --ink:#F1EAF3; --muted:#AFA3B4; --line:#3A2E40;
+  --btn:#A8325A; --on-btn:#FFFFFF;
+  --w-fill:#D9BE6A; --w-on:#221A05; --w-text:#E3CC82; --w-tint:#2D2713; --w-rgb:227,204,130;
+  --p-fill:#E8809C; --p-on:#2A0F18; --p-text:#F09AB2; --p-tint:#34171F; --p-rgb:232,128,156;
+  --r-fill:#B8405C; --r-on:#FFFFFF; --r-text:#E5859A; --r-tint:#321520; --r-rgb:200,74,104;
+  color-scheme:dark;
+}
+.f0{--fc:var(--w-fill);--fc-on:var(--w-on);--fc-text:var(--w-text);--fc-tint:var(--w-tint);--fc-rgb:var(--w-rgb)}
+.f1{--fc:var(--p-fill);--fc-on:var(--p-on);--fc-text:var(--p-text);--fc-tint:var(--p-tint);--fc-rgb:var(--p-rgb)}
+.f2{--fc:var(--r-fill);--fc-on:var(--r-on);--fc-text:var(--r-text);--fc-tint:var(--r-tint);--fc-rgb:var(--r-rgb)}
+
+.f3,.fall{--fc:var(--btn);--fc-on:var(--on-btn);--fc-text:var(--ink);--fc-tint:var(--surface);--fc-rgb:168,50,90}
+.ftab.f3 .dot,.winner.f3 .k i{background:conic-gradient(var(--w-fill),var(--p-fill),var(--r-fill),var(--w-fill))}
+
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.5 var(--sans);-webkit-text-size-adjust:100%}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 64px}
+h1{font:700 2rem/1.1 var(--serif);letter-spacing:-.01em;margin:8px 0 6px}
+h2{font:700 1.3rem/1.2 var(--serif);margin:0 0 10px}
+p{margin:0 0 12px}
+.sub{color:var(--muted);margin-bottom:14px}
+.strip{display:flex;height:6px;border-radius:3px;overflow:hidden;margin:0 0 16px}
+.strip span{flex:1;background:var(--fc)}
+.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;margin:0 0 20px}
+.tabs button{flex:1;border:0;background:transparent;color:var(--muted);font:600 .95rem var(--sans);padding:10px;border-radius:9px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--btn);color:var(--on-btn)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+label.field{display:block;font-weight:600;margin-bottom:6px}
+input[type=text],textarea{width:100%;font:400 1rem var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px}
+textarea{min-height:110px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:var(--btn);color:var(--on-btn);font:600 1rem var(--sans);padding:13px 20px;border-radius:12px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.fc{background:var(--fc);color:var(--fc-on)}
+.btn.block{width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:18px}
+.hint{color:var(--muted);font-size:.9rem}
+.msg{min-height:1.4em;font-size:.92rem;margin-top:8px;color:var(--muted)}
+.msg.err{color:var(--ink);font-weight:600}
+
+/* flight tabs */
+.ftabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.ftab{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:10px 6px;font:600 .95rem var(--sans);cursor:pointer}
+.ftab .dot{width:18px;height:18px;border-radius:50%;background:var(--fc);box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
+.ftab small{font:400 .75rem var(--sans);color:var(--muted);min-height:1.1em}
+.ftab[aria-selected="true"]{background:var(--fc);border-color:var(--fc);color:var(--fc-on)}
+.ftab[aria-selected="true"] small{color:var(--fc-on);opacity:.85}
+.ftab[aria-selected="true"] .dot{background:var(--fc-on);box-shadow:none}
+
+.ftabs.four{grid-template-columns:repeat(4,1fr)}
+.ftabs.four .ftab{padding:10px 2px;font-size:.88rem}
+
+/* rating cards */
+ul.flight{list-style:none;margin:14px 0 18px;padding:0;display:grid;gap:10px}
+.wine{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 12px 10px}
+.wine.rated{background:var(--fc-tint);border-color:var(--fc)}
+.whead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.wname{display:flex;align-items:center;gap:8px;min-width:0;font:700 1.05rem/1.25 var(--serif)}
+.bcode{flex:none;min-width:36px;padding:2px 8px;border-radius:8px;background:var(--fc);color:var(--fc-on);font:700 .95rem/1.4 var(--sans);text-align:center}
+.gname .gcode{display:block;color:var(--ink);font-size:.82rem}
+.score{flex:none;font:600 .9rem var(--sans);color:var(--muted)}
+.wine.rated .score{color:var(--fc-text)}
+.stars{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.star{border:0;background:transparent;color:var(--line);font-size:2rem;line-height:1;min-height:50px;padding:0;border-radius:10px;cursor:pointer}
+.star.on{color:var(--fc-text)}
+.codebox{font:500 .95rem/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-all;min-height:110px}
+
+/* results */
+.winners{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:18px}
+.winner{text-align:left;border:1px solid var(--fc);background:var(--fc-tint);color:var(--ink);border-radius:14px;padding:12px 14px;font:400 .92rem/1.35 var(--sans);cursor:pointer}
+.winner .k{display:flex;align-items:center;gap:8px;color:var(--fc-text);font-weight:600}
+.winner .k i{width:12px;height:12px;border-radius:50%;background:var(--fc)}
+.winner b{display:block;font:700 1.2rem/1.2 var(--serif);margin:4px 0 2px}
+.winner[aria-pressed="true"]{outline:3px solid var(--fc);outline-offset:2px}
+.scroll{overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{padding:9px 10px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+th{font-weight:600;color:var(--muted);background:var(--surface)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.bar{display:inline-block;height:10px;border-radius:5px;background:var(--fc);vertical-align:middle;min-width:2px}
+.place{font:700 1.15rem var(--serif);color:var(--fc-text)}
+.avg{font-weight:700}
+.grid th:first-child,.grid td:first-child{position:sticky;left:0;background:var(--surface);z-index:1;border-right:1px solid var(--line)}
+.grid td.c{text-align:center;min-width:52px;font-weight:600}
+.grid td.c.none{color:var(--muted);font-weight:400}
+.grid th.g{text-align:center;max-width:70px;overflow:hidden;text-overflow:ellipsis}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-bottom:14px}
+.names label{display:flex;align-items:center;gap:8px;font-size:.9rem}
+.names label span{font:700 1rem var(--serif);color:var(--fc-text);min-width:30px}
+.ghead{display:flex;align-items:center;gap:8px;font:700 1.05rem var(--serif);margin:6px 0 8px}
+.ghead i{width:14px;height:14px;border-radius:50%;background:var(--fc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;font-size:.9rem}
+.chip button{border:0;background:transparent;color:var(--muted);font-size:1.05rem;line-height:1;cursor:pointer;padding:4px 6px}
+.grid td:first-child{white-space:normal;min-width:120px;max-width:160px}
+/* pour chart */
+.glasses{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 6px}
+.gcard{position:relative;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 2px 8px;min-width:0}
+.gcard.first{background:var(--fc-tint);border-color:var(--fc)}
+.glassSvg{display:block;width:100%;max-width:72px;height:auto;margin:0 auto 2px}
+.gl-bg{fill:var(--bg)}
+.gl-line{fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pour{fill:var(--fc);transform-box:fill-box;transform-origin:50% 100%}
+.animate .pour{animation:pour .8s cubic-bezier(.2,.7,.2,1) both}
+@keyframes pour{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media (prefers-reduced-motion: reduce){.animate .pour{animation:none}}
+.gbadge{position:absolute;top:6px;left:6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--fc);color:var(--fc-on);font:700 .72rem/20px var(--sans);text-align:center}
+.gavg{font:700 1rem/1.2 var(--serif)}
+.gname{font-size:.72rem;line-height:1.2;color:var(--muted);overflow-wrap:anywhere;padding:0 3px}
+.fbars{display:grid;gap:8px;margin:0 0 18px}
+.frow{display:grid;grid-template-columns:56px 1fr 44px;align-items:center;gap:10px}
+.frow .track{height:14px;border-radius:7px;background:var(--line);overflow:hidden;display:block}
+.frow .fill{display:block;height:100%;background:var(--fc);border-radius:7px}
+.frow b{text-align:right;font-variant-numeric:tabular-nums}
+ul.facts{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:8px}
+ul.facts li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Tasting card</h1>
+  <p class="sub">Twelve wines in three flights: four whites, four rosés and four reds. Give each wine one to five stars, where five is the best.</p>
+  <div class="strip" aria-hidden="true"><span class="f0"></span><span class="f1"></span><span class="f2"></span></div>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tabRank" aria-selected="true" aria-controls="viewRank">My scores</button>
+    <button role="tab" id="tabHost" aria-selected="false" aria-controls="viewHost">Host results</button>
+  </div>
+
+  <!-- GUEST VIEW -->
+  <section id="viewRank" role="tabpanel" aria-labelledby="tabRank">
+    <div class="panel" id="doneCard" hidden>
+      <h2>Your code</h2>
+      <p>Send this one code to the host (text or group chat). It covers all three flights. If you change a score below, tap “Get my code” again for a fresh one.</p>
+      <textarea class="codebox" id="codeOut" readonly aria-label="Your scores code"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="copyCode" type="button">Copy code</button>
+        <button class="btn ghost" id="shareCode" type="button" hidden>Share…</button>
+      </div>
+      <div class="msg" id="copyMsg" role="status"></div>
+    </div>
+
+    <label class="field" for="guestName">Your name</label>
+    <input type="text" id="guestName" maxlength="30" autocomplete="given-name" placeholder="First name is fine">
+    <div class="msg" id="nameMsg" role="alert"></div>
+
+    <div class="ftabs" id="guestTabs" role="tablist" aria-label="Flights"></div>
+    <div id="rankZone">
+      <p class="sub" style="margin:0">Tap a star to score the wine. Tap the same star again to clear it. You can skip any wine you didn’t try.</p>
+      <ul class="flight" id="rankList"></ul>
+      <div class="msg" id="submitMsg" role="status"></div>
+      <button class="btn fc block" id="mainBtn" type="button"></button>
+    </div>
+  </section>
+
+  <!-- HOST VIEW -->
+  <section id="viewHost" role="tabpanel" aria-labelledby="tabHost" hidden>
+    <div class="panel">
+      <h2>1. Share the guest link</h2>
+      <input type="text" id="guestLink" readonly aria-label="Guest link">
+      <div class="row" style="margin-top:10px"><button class="btn" id="copyLink" type="button">Copy link</button></div>
+      <div class="msg" id="linkMsg" role="status"></div>
+    </div>
+
+    <div class="panel">
+      <h2>2. Label the wines (optional)</h2>
+      <p class="hint">These are the names guests see on their scorecards. Edit a name here only to change how it appears in your own results on this device.</p>
+      <div id="nameGroups"></div>
+    </div>
+
+    <div class="panel">
+      <h2>3. Paste the codes</h2>
+      <p class="hint">Paste one or many at once. A message full of codes works. A second code from the same name replaces the first.</p>
+      <textarea id="pasteBox" placeholder="WT3.eyJuIjoi…" aria-label="Paste codes here"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="addCodes" type="button">Add scores</button>
+        <button class="btn ghost" id="clearAll" type="button" hidden>Clear all</button>
+      </div>
+      <div class="msg" id="addMsg" role="status"></div>
+      <div class="chips" id="chips" style="margin-top:8px"></div>
+    </div>
+
+    <div id="results"></div>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(s){ return document.querySelector(s); };
+  function h(tag, attrs){
+    var e = document.createElement(tag);
+    attrs = attrs || {};
+    Object.keys(attrs).forEach(function(k){
+      var v = attrs[k];
+      if (k === "class") e.className = v;
+      else if (k.slice(0,2) === "on") e.addEventListener(k.slice(2), v);
+      else if (v === true) e.setAttribute(k, "");
+      else if (v !== false && v != null) e.setAttribute(k, v);
+    });
+    for (var i = 2; i < arguments.length; i++){
+      [].concat(arguments[i]).forEach(function(c){
+        if (c == null || c === false) return;
+        e.append(c.nodeType ? c : document.createTextNode(String(c)));
+      });
+    }
+    return e;
+  }
+  var store = {
+    get: function(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+    set: function(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+  };
+
+  var FLIGHTS = ["White", "Rosé", "Red"];
+  var F = FLIGHTS.length, PER = 4;
+  function L(i){ return String.fromCharCode(65 + i); }
+  var WINES = [
+    ["Rouvalis 'Asprolithi', Greece (2024)", "Voštinić 'Ikons', Croatia (2025)", "'Kumusha' Chenin Blanc, SA (2026)", "D. Martin 'Macon-Verze', France (2024)"],
+    ["Oenops 'APLA', Greece, (2025)", "'Quest' Rose, USA (2025)", "Cara Sur 'Pergolas', Argentina (2025)", "Dom Diogo 'Padeiro', Portugal (2025)"],
+    ["Marchesa 'Cenere', Italy (2021)", "Zlatan Otok 'Bilo Idro', Croatia (2022)", "'Coelheiros', Portugal (2022)", "Ferrari 'Coteaux Bourguignons', France (2023)"]
+  ];
+  var CODES = ["W", "P", "R"];
+  function bcode(f, w){ return CODES[f] + (w + 1); }
+  function wname(f, w){ return (WINES[f] && WINES[f][w]) || FLIGHTS[f] + " " + L(w); }
+  function wlabel(f, w){ return bcode(f, w) + " · " + wname(f, w); }
+  function zeros(n){ var a = []; for (var i = 0; i < n; i++) a.push(0); return a; }
+
+  /* ---------- code encode / decode ---------- */
+  /* Codes: "WT3." + base64url(JSON {n: name, s: [[5 scores] x 3]}), 0 = not rated.
+     Older "WT2." codes also carry s, so they are read too. */
+  function enc(obj){
+    var bytes = new TextEncoder().encode(JSON.stringify(obj)), s = "";
+    bytes.forEach(function(b){ s += String.fromCharCode(b); });
+    return "WT3." + btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  }
+  function dec(code){
+    var b = code.slice(4).replace(/-/g,"+").replace(/_/g,"/");
+    var s = atob(b + "=".repeat((4 - b.length % 4) % 4));
+    return JSON.parse(new TextDecoder().decode(Uint8Array.from(s, function(c){ return c.charCodeAt(0); })));
+  }
+  function validScores(s){
+    if (!Array.isArray(s) || s.length !== PER) return false;
+    for (var i = 0; i < PER; i++) if (!Number.isInteger(s[i]) || s[i] < 0 || s[i] > 5) return false;
+    return true;
+  }
+  function valid(d){
+    if (!d || typeof d.n !== "string" || !Array.isArray(d.s) || d.s.length !== F) return false;
+    for (var f = 0; f < F; f++) if (!validScores(d.s[f])) return false;
+    return true;
+  }
+  function copyText(text, input){
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(text).catch(function(){ return legacy(text, input); });
+    }
+    return legacy(text, input);
+  }
+  function legacy(text, input){
+    return new Promise(function(res, rej){
+      try {
+        var t = input || h("textarea");
+        if (!input){ t.value = text; document.body.append(t); }
+        t.select(); t.setSelectionRange(0, 99999);
+        var ok = document.execCommand("copy");
+        if (!input) t.remove();
+        ok ? res() : rej();
+      } catch(e){ rej(e); }
+    });
+  }
+
+  /* ---------- flight tab strip (shared by guest and host) ---------- */
+  function flightTabs(el, cur, subs, onPick, withOverall){
+    el.replaceChildren();
+    FLIGHTS.concat(withOverall ? ["Overall"] : []).forEach(function(name, f){
+      el.append(h("button", { type: "button", role: "tab", class: "ftab f" + f,
+        "aria-selected": String(f === cur), onclick: function(){ onPick(f); } },
+        h("span", { class: "dot", "aria-hidden": "true" }), name, h("small", null, subs[f] || "")));
+    });
+  }
+
+  /* ---------- top tabs ---------- */
+  function showTab(which){
+    var host = which === "host";
+    $("#viewRank").hidden = host; $("#viewHost").hidden = !host;
+    $("#tabRank").setAttribute("aria-selected", String(!host));
+    $("#tabHost").setAttribute("aria-selected", String(host));
+    if (host) renderHost();
+  }
+  $("#tabRank").addEventListener("click", function(){ showTab("rank"); });
+  $("#tabHost").addEventListener("click", function(){ showTab("host"); });
+
+  /* ---------- guest scoring ---------- */
+  var draftKey = "wt4-draft";
+  var g = { name: "", stars: [], cur: 0, warned: false };
+  (function init(){
+    var d = null;
+    try { var raw = store.get(draftKey); d = raw ? JSON.parse(raw) : null; } catch(e){}
+    var ok = d && Array.isArray(d.stars) && d.stars.length === F;
+    if (ok) for (var f = 0; f < F; f++) if (!validScores(d.stars[f])) ok = false;
+    if (ok){ g.stars = d.stars; g.name = String(d.name || ""); }
+    else for (var i = 0; i < F; i++) g.stars.push(zeros(PER));
+    $("#guestName").value = g.name;
+  })();
+  function saveDraft(){ store.set(draftKey, JSON.stringify({ name: g.name, stars: g.stars })); }
+  $("#guestName").addEventListener("input", function(e){
+    g.name = e.target.value; $("#nameMsg").textContent = ""; $("#nameMsg").className = "msg"; saveDraft();
+  });
+  function ratedCount(f){ return g.stars[f].filter(function(v){ return v > 0; }).length; }
+
+  function setStar(f, w, k){
+    g.stars[f][w] = g.stars[f][w] === k ? 0 : k;
+    g.warned = false; saveDraft(); renderRank();
+    var b = $('#rankList [data-w="' + w + '"][data-k="' + k + '"]');
+    if (b) b.focus({ preventScroll: true });
+  }
+  function pickFlight(f, scroll){
+    g.cur = f; renderRank();
+    if (scroll) $("#guestTabs").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function renderRank(){
+    var f = g.cur;
+    $("#rankZone").className = "f" + f;
+    flightTabs($("#guestTabs"), f, FLIGHTS.map(function(x, i){
+      var n = ratedCount(i); return n === PER ? "all rated ✓" : n + " of " + PER + " rated";
+    }), function(x){ pickFlight(x, false); });
+    var list = $("#rankList");
+    list.replaceChildren();
+    for (var w = 0; w < PER; w++){
+      (function(w){
+        var v = g.stars[f][w];
+        var row = h("div", { class: "stars", role: "group", "aria-label": "Score for " + wlabel(f, w) });
+        for (var k = 1; k <= 5; k++){
+          (function(k){
+            row.append(h("button", { type: "button", class: "star" + (v >= k ? " on" : ""), "data-w": w, "data-k": k,
+              "aria-label": k + (k === 1 ? " star" : " stars"), "aria-pressed": String(v === k),
+              onclick: function(){ setStar(f, w, k); } }, "★"));
+          })(k);
+        }
+        list.append(h("li", { class: "wine" + (v ? " rated" : "") },
+          h("div", { class: "whead" },
+            h("div", { class: "wname" }, h("span", { class: "bcode" }, bcode(f, w)), wname(f, w)),
+            h("div", { class: "score" }, v ? v + " of 5" : "Not rated")),
+          row));
+      })(w);
+    }
+    var btn = $("#mainBtn"), last = f === F - 1;
+    btn.textContent = last ? "Get my code" : "Next: " + FLIGHTS[f + 1];
+    btn.className = "btn block " + (last ? "" : "fc");
+    $("#submitMsg").textContent = ""; $("#submitMsg").className = "msg";
+  }
+  $("#mainBtn").addEventListener("click", function(){
+    if (g.cur < F - 1){ pickFlight(g.cur + 1, true); return; }
+    var name = g.name.trim();
+    if (!name){
+      var nm = $("#nameMsg");
+      nm.textContent = "Add your name so the host knows whose scores these are.";
+      nm.className = "msg err";
+      $("#guestName").scrollIntoView({ behavior: "smooth", block: "center" });
+      $("#guestName").focus();
+      return;
+    }
+    var missing = [];
+    FLIGHTS.forEach(function(fn, f){ var m = PER - ratedCount(f); if (m) missing.push(fn + " " + m); });
+    if (missing.length && !g.warned){
+      g.warned = true;
+      var sm = $("#submitMsg");
+      sm.textContent = "Unrated wines: " + missing.join(", ") + ". Skipped wines are left out of the averages. Tap “Get my code” again to send as is.";
+      sm.className = "msg err";
+      return;
+    }
+    $("#codeOut").value = enc({ n: name, s: g.stars });
+    $("#doneCard").hidden = false;
+    $("#copyMsg").textContent = "";
+    $("#doneCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  $("#copyCode").addEventListener("click", function(){
+    copyText($("#codeOut").value, $("#codeOut")).then(function(){
+      $("#copyMsg").textContent = "Copied. Paste it to the host.";
+    }, function(){
+      $("#copyMsg").textContent = "Couldn’t copy automatically. Touch and hold the code to select it.";
+    });
+  });
+  if (navigator.share){
+    $("#shareCode").hidden = false;
+    $("#shareCode").addEventListener("click", function(){ navigator.share({ text: $("#codeOut").value }).catch(function(){}); });
+  }
+  renderRank();
+
+  /* ---------- host ---------- */
+  var codes = [];
+  try {
+    var arr = JSON.parse(store.get("wt4-codes") || "[]");
+    if (Array.isArray(arr)) arr.forEach(function(c){
+      try { if (typeof c === "string" && valid(dec(c))) codes.push(c); } catch(e){}
+    });
+  } catch(e){}
+  function saveCodes(){ store.set("wt4-codes", JSON.stringify(codes)); }
+  var names = [];
+  try { names = JSON.parse(store.get("wt4-names") || "[]"); } catch(e){}
+  if (!Array.isArray(names)) names = [];
+  for (var nf = 0; nf < F; nf++) if (!Array.isArray(names[nf])) names[nf] = [];
+  var hostFlight = 0, namesBuilt = false;
+
+  function hostName(f, w){ var nm = String(names[f][w] || "").trim(); return nm ? nm : wname(f, w); }
+  function wineLabel(f, w){ return bcode(f, w) + " · " + hostName(f, w); }
+  function analyse(){
+    var all = [];
+    codes.forEach(function(c){ try { var d = dec(c); if (valid(d)) all.push({ code: c, n: d.n, s: d.s }); } catch(e){} });
+    return all;
+  }
+
+  function renderNames(){
+    var box = $("#nameGroups"); box.replaceChildren();
+    FLIGHTS.forEach(function(fn, f){
+      var grid = h("div", { class: "names" });
+      for (var w = 0; w < PER; w++){
+        (function(w){
+          grid.append(h("label", null, h("span", null, bcode(f, w)),
+            h("input", { type: "text", maxlength: "60", value: names[f][w] || "", placeholder: wname(f, w),
+              "aria-label": "Real name of " + wlabel(f, w),
+              oninput: function(e){ names[f][w] = e.target.value; store.set("wt4-names", JSON.stringify(names)); renderResults(); } })));
+        })(w);
+      }
+      box.append(h("div", { class: "f" + f }, h("div", { class: "ghead" }, h("i", { "aria-hidden": "true" }), fn), grid));
+    });
+  }
+  function renderChips(){
+    var box = $("#chips"); box.replaceChildren();
+    analyse().forEach(function(e){
+      box.append(h("span", { class: "chip" }, e.n,
+        h("button", { type: "button", "aria-label": "Remove " + e.n, onclick: function(){
+          codes = codes.filter(function(c){ return c !== e.code; }); saveCodes(); renderHost(); } }, "×")));
+    });
+    $("#clearAll").hidden = codes.length === 0;
+  }
+
+  /* Rank by average of the ratings a wine actually received (unrated scores are skipped). */
+  function cmp(x, y){
+    if (!x.cnt || !y.cnt){
+      if (x.cnt !== y.cnt) return y.cnt ? 1 : -1;
+      return x.id - y.id;
+    }
+    var d = y.sum * x.cnt - x.sum * y.cnt;           // compares averages exactly
+    if (d) return d;
+    return (y.cnt - x.cnt) || (x.id - y.id);         // tie: more ratings first
+  }
+  function assignPlaces(stats){
+    stats.sort(cmp);
+    stats.forEach(function(s, i){
+      var p = stats[i - 1];
+      s.place = (i > 0 && s.cnt && p.cnt && p.sum * s.cnt === s.sum * p.cnt) ? p.place : i + 1;
+    });
+    return stats;
+  }
+  function flightStats(guests, f){
+    var stats = [];
+    for (var w = 0; w < PER; w++) stats.push({ f: f, w: w, id: f * PER + w, sum: 0, sumSq: 0, cnt: 0, fives: 0, min: 6, max: 0, place: 0 });
+    guests.forEach(function(e){
+      e.s[f].forEach(function(v, w){
+        if (v > 0){
+          var s = stats[w]; s.sum += v; s.sumSq += v * v; s.cnt++;
+          if (v === 5) s.fives++;
+          if (v < s.min) s.min = v;
+          if (v > s.max) s.max = v;
+        }
+      });
+    });
+    return assignPlaces(stats);
+  }
+  function overallStats(all){
+    var flat = [];
+    all.forEach(function(st){ st.forEach(function(s){ flat.push(Object.assign({}, s)); }); });
+    return assignPlaces(flat);
+  }
+  function avgOf(s){ return s.cnt ? s.sum / s.cnt : null; }
+
+  /* ---------- pour chart: one wine glass per wine, filled to its average ---------- */
+  var NS = "http://www.w3.org/2000/svg", gid = 0;
+  function svgEl(tag, attrs){
+    var e = document.createElementNS(NS, tag);
+    Object.keys(attrs || {}).forEach(function(k){ e.setAttribute(k, attrs[k]); });
+    for (var i = 2; i < arguments.length; i++) e.append(arguments[i]);
+    return e;
+  }
+  var BOWL = "M12 6 L48 6 C51 30 44 53 30 56 C16 53 9 30 12 6 Z";
+  function glassSvg(avg){
+    var id = "gc" + (++gid), lvl = 56 - (avg ? avg / 5 : 0) * 48;
+    return svgEl("svg", { viewBox: "0 0 60 100", class: "glassSvg", "aria-hidden": "true", focusable: "false" },
+      svgEl("defs", null, svgEl("clipPath", { id: id }, svgEl("path", { d: BOWL }))),
+      svgEl("path", { d: BOWL, class: "gl-bg" }),
+      svgEl("g", { "clip-path": "url(#" + id + ")" },
+        svgEl("rect", { x: "0", y: lvl.toFixed(1), width: "60", height: (62 - lvl).toFixed(1), class: "pour" })),
+      svgEl("path", { d: BOWL, class: "gl-line" }),
+      svgEl("path", { d: "M30 56 V89 M19 93 Q30 87 41 93", class: "gl-line" }));
+  }
+  function glassGrid(stats){
+    var wrap = h("div", { class: "glasses" });
+    stats.forEach(function(s){
+      var a = avgOf(s);
+      wrap.append(h("div", { class: "gcard f" + s.f + (s.cnt && s.place === 1 ? " first" : "") },
+        s.cnt ? h("span", { class: "gbadge" }, String(s.place)) : null,
+        glassSvg(a),
+        h("div", { class: "gavg" }, a === null ? "–" : a.toFixed(2)),
+        h("div", { class: "gname" }, h("b", { class: "gcode" }, bcode(s.f, s.w)), hostName(s.f, s.w))));
+    });
+    return wrap;
+  }
+  function flightBars(all){
+    var box = h("div", { class: "fbars" });
+    all.forEach(function(st, f){
+      var sum = 0, cnt = 0;
+      st.forEach(function(s){ sum += s.sum; cnt += s.cnt; });
+      var a = cnt ? sum / cnt : null;
+      box.append(h("div", { class: "frow f" + f }, h("span", null, FLIGHTS[f]),
+        h("span", { class: "track" }, h("span", { class: "fill", style: "width:" + (a ? Math.round(a / 5 * 100) : 0) + "%" })),
+        h("b", null, a === null ? "–" : a.toFixed(2))));
+    });
+    return box;
+  }
+  function funFacts(guests, flat){
+    var items = [], fav = null, div = null, dv = 0;
+    flat.forEach(function(s){
+      if (s.fives && (!fav || s.fives > fav.fives)) fav = s;
+      if (s.cnt >= 3){
+        var a = s.sum / s.cnt, v = s.sumSq / s.cnt - a * a;
+        if (v > dv + 1e-9){ dv = v; div = s; }
+      }
+    });
+    if (fav) items.push(["Crowd favorite. ", wineLabel(fav.f, fav.w) + " earned the most 5-star scores (" + fav.fives + ")."]);
+    if (div) items.push(["Most divisive. ", wineLabel(div.f, div.w) + " split the room, with scores from " + div.min + " to " + div.max + " stars."]);
+    var crit = [];
+    guests.forEach(function(e){
+      var sum = 0, cnt = 0;
+      e.s.forEach(function(fl){ fl.forEach(function(v){ if (v > 0){ sum += v; cnt++; } }); });
+      if (cnt >= 5) crit.push({ n: e.n, a: sum / cnt });
+    });
+    crit.sort(function(x, y){ return x.a - y.a; });
+    if (crit.length >= 2 && crit[0].a < crit[crit.length - 1].a){
+      items.push(["Toughest critic. ", crit[0].n + " averaged " + crit[0].a.toFixed(2) + " stars."]);
+      items.push(["Most generous. ", crit[crit.length - 1].n + " averaged " + crit[crit.length - 1].a.toFixed(2) + " stars."]);
+    }
+    if (!items.length) return null;
+    return h("ul", { class: "facts" }, items.map(function(it){ return h("li", null, h("b", null, it[0]), it[1]); }));
+  }
+
+  function rankTable(stats, G, showFlight){
+    var head = h("tr", null, h("th", null, "#"), h("th", null, "Wine"), showFlight ? h("th", null, "Flight") : null,
+      h("th", { class: "num" }, "Avg score"), h("th", null, ""), h("th", { class: "num" }, "Scores"), h("th", { class: "num" }, "Low–high"));
+    var body = stats.map(function(s){
+      var named = String(names[s.f][s.w] || "").trim(), a = avgOf(s);
+      return h("tr", { class: "f" + s.f },
+        h("td", { class: "place" }, s.cnt ? String(s.place) : "–"),
+        h("td", null, wineLabel(s.f, s.w) + (named ? " (" + L(s.w) + ")" : "")),
+        showFlight ? h("td", null, FLIGHTS[s.f]) : null,
+        h("td", { class: "num avg" }, a === null ? "–" : a.toFixed(2)),
+        h("td", null, a === null ? "" : h("span", { class: "bar", style: "width:" + Math.round(a / 5 * 120) + "px", "aria-hidden": "true" })),
+        h("td", { class: "num" }, s.cnt + " of " + G),
+        h("td", { class: "num" }, s.cnt ? (s.min === s.max ? String(s.min) : s.min + "–" + s.max) : "–"));
+    });
+    return h("div", { class: "scroll" }, h("table", null, h("thead", null, head), h("tbody", null, body)));
+  }
+
+  var animateNext = false;
+  function pickHost(x){ hostFlight = x; animateNext = true; renderResults(); }
+  function renderResults(){
+    var box = $("#results"); box.replaceChildren();
+    var guests = analyse(), G = guests.length;
+    if (!G){
+      box.append(h("div", { class: "panel" }, h("h2", null, "Results"),
+        h("p", { class: "hint", style: "margin:0" }, "Nothing yet. Paste the guests’ codes above and the rankings will appear here.")));
+      return;
+    }
+    var all = FLIGHTS.map(function(x, f){ return flightStats(guests, f); });
+    var flat = overallStats(all);
+
+    var wrap = h("div", { class: "winners", role: "group", "aria-label": "Top pick in each flight and overall" });
+    function winnerCard(t, f, title){
+      return h("button", { type: "button", class: "winner f" + f, "aria-pressed": String(f === hostFlight), onclick: function(){ pickHost(f); } },
+        h("span", { class: "k" }, h("i", { "aria-hidden": "true" }), title),
+        h("b", null, t.cnt ? wineLabel(t.f, t.w) : "No scores yet"),
+        t.cnt ? h("span", null, avgOf(t).toFixed(2) + " average from " + t.cnt + (t.cnt === 1 ? " score" : " scores")) : null);
+    }
+    all.forEach(function(stats, f){ wrap.append(winnerCard(stats[0], f, FLIGHTS[f] + " winner")); });
+    wrap.append(winnerCard(flat[0], 3, "Best overall"));
+    box.append(h("h2", null, "Results from " + G + (G === 1 ? " guest" : " guests")), wrap);
+
+    var f = hostFlight, overall = f === 3;
+    var anim = animateNext; animateNext = false;
+    var zone = h("div", { class: (overall ? "fall" : "f" + f) + (anim ? " animate" : "") });
+    var tabs = h("div", { class: "ftabs four", role: "tablist", "aria-label": "Results view" });
+    flightTabs(tabs, f, [], pickHost, true);
+    zone.append(tabs);
+
+    var chartHint = h("p", { class: "hint", style: "margin:0 0 18px" },
+      "The fuller the glass, the higher the average score (a full glass is 5 stars). The small number in the corner is the place.");
+    var rankNote = h("p", { class: "hint", style: "margin:8px 0 18px" },
+      "Ranked by average star score. Only scores a wine actually received count, so a skipped wine doesn’t lower it. Equal averages share a place and are listed with the more-scored wine first.");
+
+    if (overall){
+      zone.append(h("h2", null, "All " + (F * PER) + " wines, by the glass"), glassGrid(flat), chartHint,
+        h("h2", null, "Average score by flight"), flightBars(all));
+      var facts = funFacts(guests, flat);
+      if (facts) zone.append(h("h2", null, "Table talk"), facts);
+      zone.append(h("h2", null, "Overall ranking"), rankTable(flat, G, true), rankNote);
+    } else {
+      var stats = all[f];
+      zone.append(h("h2", null, FLIGHTS[f] + " flight, by the glass"), glassGrid(stats), chartHint,
+        h("h2", null, FLIGHTS[f] + " ranking"), rankTable(stats, G, false), rankNote);
+
+      var ghead = h("tr", null, h("th", null, "Wine"));
+      guests.forEach(function(e){ ghead.append(h("th", { class: "g", title: e.n }, e.n)); });
+      var gbody = stats.map(function(s){
+        var tr = h("tr", null, h("td", null, wineLabel(f, s.w)));
+        guests.forEach(function(e){
+          var v = e.s[f][s.w];
+          if (!v){ tr.append(h("td", { class: "c none" }, "–")); return; }
+          var alpha = 0.05 + ((v - 1) / 4) * 0.5;
+          tr.append(h("td", { class: "c", style: "background:rgba(var(--fc-rgb)," + alpha.toFixed(2) + ")" }, String(v)));
+        });
+        return tr;
+      });
+      zone.append(h("h2", null, "Who scored what"),
+        h("div", { class: "scroll" }, h("table", { class: "grid" }, h("thead", null, ghead), h("tbody", null, gbody))),
+        h("p", { class: "hint", style: "margin-top:8px" }, "Each number is that guest’s star score. A dash means they didn’t rate that wine. Darker means a higher score."));
+    }
+    zone.append(h("div", { class: "row", style: "margin-top:6px" },
+      h("button", { class: "btn ghost", type: "button", id: "csvBtn" }, "Copy all flights as spreadsheet data"),
+      h("span", { class: "hint", id: "csvMsg", role: "status" }, "")));
+    box.append(zone);
+
+    $("#csvBtn").addEventListener("click", function(){
+      var hdr = ["Guest"];
+      for (var a = 0; a < F; a++) for (var w = 0; w < PER; w++) hdr.push(wineLabel(a, w));
+      var rows = [hdr];
+      guests.forEach(function(e){
+        var r = [e.n];
+        for (var a = 0; a < F; a++) for (var w = 0; w < PER; w++) r.push(e.s[a][w] || "");
+        rows.push(r);
+      });
+      var avgRow = ["Average"];
+      for (var a = 0; a < F; a++) for (var w = 0; w < PER; w++){
+        var st = all[a].filter(function(s){ return s.w === w; })[0], av = avgOf(st);
+        avgRow.push(av === null ? "" : av.toFixed(2));
+      }
+      rows.push(avgRow);
+      var tsv = rows.map(function(r){ return r.map(function(c){ return String(c).replace(/[\t\n\r]+/g, " "); }).join("\t"); }).join("\n");
+      copyText(tsv).then(function(){ $("#csvMsg").textContent = "Copied. Paste into Excel or Sheets."; },
+        function(){ $("#csvMsg").textContent = "Couldn’t copy automatically."; });
+    });
+  }
+
+  var SHARE_URL = "https://claude.ai/artifact/HvCBecsv6XTrgadreWUQot";
+  function baseUrl(){ return SHARE_URL; }
+  $("#guestLink").addEventListener("focus", function(e){ e.target.select(); });
+  function renderHost(){
+    $("#guestLink").value = baseUrl();
+    if (!namesBuilt){ renderNames(); namesBuilt = true; }
+    renderChips(); animateNext = true; renderResults();
+  }
+  $("#copyLink").addEventListener("click", function(){
+    copyText($("#guestLink").value, $("#guestLink")).then(function(){ $("#linkMsg").textContent = "Link copied."; },
+      function(){ $("#linkMsg").textContent = "Couldn’t copy automatically. Select the link and copy it."; });
+  });
+
+  $("#addCodes").addEventListener("click", function(){
+    var found = $("#pasteBox").value.match(/WT[23]\.[A-Za-z0-9_-]+/g) || [], added = 0, bad = 0, msg = $("#addMsg");
+    found.forEach(function(c){
+      var d = null;
+      try { d = dec(c); } catch(e){}
+      if (!d || !valid(d)){ bad++; return; }
+      var key = d.n.trim().toLowerCase();
+      codes = codes.filter(function(old){
+        if (old === c) return false;
+        try { return dec(old).n.trim().toLowerCase() !== key; } catch(e){ return false; }
+      });
+      codes.push(c); added++;
+    });
+    if (!found.length){ msg.textContent = "No codes found. Codes start with WT3."; msg.className = "msg err"; return; }
+    saveCodes();
+    $("#pasteBox").value = "";
+    msg.className = "msg";
+    msg.textContent = "Added " + added + (added === 1 ? " guest" : " guests") +
+      (bad ? ". " + bad + " looked incomplete and " + (bad === 1 ? "was" : "were") + " skipped. Ask for a fresh copy." : ".");
+    renderHost();
+  });
+
+  var clearArmed = false, clearTimer = null;
+  $("#clearAll").addEventListener("click", function(){
+    var b = $("#clearAll");
+    if (!clearArmed){
+      clearArmed = true; b.textContent = "Tap again to clear all";
+      clearTimer = setTimeout(function(){ clearArmed = false; b.textContent = "Clear all"; }, 4000);
+      return;
+    }
+    clearTimeout(clearTimer); clearArmed = false; b.textContent = "Clear all";
+    codes = []; saveCodes(); $("#addMsg").textContent = ""; renderHost();
+  });
+})();
+</script>
+</body>
+</html>
